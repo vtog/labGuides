@@ -2,8 +2,9 @@ UDF (f5)
 ========
 UDF is F5's preferrred way of deploying courses for customer education.
 
-.. note:: once the cluster is up and running, it must be left running for 24h
-   **without being shut down**
+.. warning:: Once the cluster is up and running and you shutdown within the
+   first **24 hours**, the CSR's will need to be approved. To do this see
+   `OCP Cert Expiry and Resolution <./openshift-day2.html#ocp-cert-expiry-and-resolution>`_
 
 Prerequisites
 -------------
@@ -423,8 +424,10 @@ Provisioner Configuration
       ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
 
    .. important:: Watch for indication that API is UP. After the API is UP
-      contimue with master node build, don't wait for bootstrap complete
-      message. This can take up to 20 minutes.
+      continue with master node build, don't wait for bootstrap complete
+      message. This can take up to 10 minutes.
+
+   .. image:: ./images/apibootstrapup.png
 
 Bootstrap Configuration
 -----------------------
@@ -461,90 +464,106 @@ Master Configuration
 --------------------
 
 .. warning:: Before building master nodes confirm API is UP. This can take up
-   to 20 minutes.
+   to 10 minutes.
 
-#. SSH to each **master** and run the following steps on each node
-
-#. Pull images from provisioner
+#. SSH to each **master** and pull images from provisioner and update grub for
+   all three masters
 
    .. code-block:: bash
+      :caption: master-1
 
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
       sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
       sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
 
-#. Update grub on each master
-
-   .. code-block:: bash
-
-      # master-1
       sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
       ip=10.1.1.6::10.1.1.1:255.255.255.0:master-1.ocp.f5-udf.com:$INTIFACE:none \
       nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
       coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
       coreos.inst.ignition_url=http://10.1.1.4:8080/install/master.ign" --make-default --title=rhcos
 
-      # master-2
+      sudo reboot
+
+   .. code-block:: bash
+      :caption: master-2
+       
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
+      sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
+      sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
+
       sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
       ip=10.1.1.7::10.1.1.1:255.255.255.0:master-2.ocp.f5-udf.com:$INTIFACE:none \
       nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
       coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
       coreos.inst.ignition_url=http://10.1.1.4:8080/install/master.ign" --make-default --title=rhcos
 
-      # master-3
-      sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
-      ip=10.1.1.8::10.1.1.1:255.255.255.0:master-3.ocp.f5-udf.com:$INTIFACE:none \
-      nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
-      coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
-      coreos.inst.ignition_url=http://10.1.1.4:8080/install/master.ign" --make-default --title=rhcos
-
-#. Reboot
-
-   .. code-block:: bash
-
       sudo reboot
 
-Worker Configuration
---------------------
-
-#. SSH to each **worker** and run the following steps on each node
-
-#. Pull images from porvisioner
-
    .. code-block:: bash
+      :caption: master-3
 
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
       sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
       sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
 
-#. Update grub on each worker
+      sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
+      ip=10.1.1.8::10.1.1.1:255.255.255.0:master-3.ocp.f5-udf.com:$INTIFACE:none \
+      nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
+      coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
+      coreos.inst.ignition_url=http://10.1.1.4:8080/install/master.ign" --make-default --title=rhcos
+
+      sudo reboot
+
+Worker Configuration
+--------------------
+
+#. SSH to each **worker** and pull images from provisioner and update grub for
+   both workers
 
    .. code-block:: bash
+      :caption: worker-1
 
-      # worker-1
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
+      sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
+      sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
+
       sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
       ip=10.1.1.9::10.1.1.1:255.255.255.0:worker-1.ocp.f5-udf.com:$INTIFACE:none \
       nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
       coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
       coreos.inst.ignition_url=http://10.1.1.4:8080/install/worker.ign" --make-default --title=rhcos
 
-      # worker-2
+      sudo reboot
+
+   .. code-block:: bash
+      :caption: worker-2
+
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
+      curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
+      sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
+      sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
+
       sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
       ip=10.1.1.10::10.1.1.1:255.255.255.0:worker-2.ocp.f5-udf.com:$INTIFACE:none \
       nameserver=10.1.1.4 rd.neednet=1 coreos.inst.install_dev=/dev/vda \
       coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
       coreos.inst.ignition_url=http://10.1.1.4:8080/install/worker.ign" --make-default --title=rhcos
 
-#. Reboot
-
-   .. code-block:: bash
-
       sudo reboot
 
 Environment Clean Up
 --------------------
+
+#. A new cluster can take up to 30 minutes to fully deploy. To view progress
+   watch cluster operators.
+
+   .. code-block:: bash
+
+      watch oc get co
 
 #. Shutdown and remove **ocp-bootstrap** virtual machine.
 
@@ -554,5 +573,3 @@ Environment Clean Up
 
       sudo sed -i '/10.1.1.5/d' /etc/nginx/nginx.conf
       sudo systemctl restart nginx
-
-#. If using worker nodes update the
