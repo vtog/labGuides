@@ -418,25 +418,11 @@ Provisioner Configuration
       mkdir ~/.kube
       cp ./workdir/auth/kubeconfig ~/.kube/config
 
-#. Monitor bootstrap events
-
-   .. code-block:: bash
-
-      ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
-
-   .. important:: Watch for the API to start. After the API is UP continue
-      with the master node build. Don't wait for bootstrap complete message
-      The API can take up to 10 minutes to start.
-
-   .. image:: ./images/apibootstrapup.png
-
 Bootstrap Configuration
 -----------------------
 
 #. SSH to **ocp-bootstrap**, pull images from provisioner, update grub, and
    reboot
-
-#. Pull images from provisioner
 
    .. code-block:: bash
       :caption: ocp-bootstrap
@@ -454,20 +440,24 @@ Bootstrap Configuration
       coreos.inst.copy_network" --initrd=/boot/initramfs-rhcos.img --make-default --title=rhcos
 
       sudo reboot
+       
+#. Monitor bootstrap events. SSH back to the ocp-provisioner
+
+   .. warning:: Before the next step,  building master nodes, confirm API is
+      UP. This can take up to 10 minutes
+       
+   .. code-block:: bash
+       
+      ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
+       
+   .. important:: Watch for the API to start. After the API is UP continue
+      with the master node build. Don't wait for bootstrap complete message
+      The API can take up to 10 minutes to start.
+       
+   .. image:: ./images/apibootstrapup.png
 
 Master Configuration
 --------------------
-
-.. warning:: Before building master nodes confirm API is UP. This can take up
-   to 10 minutes.
-
-   .. code-block:: bash
-
-      # SSH to ocp-provisioner and run following command to confirm API is up
-
-      ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
-
-   .. image:: ./images/apibootstrapup.png
 
 #. SSH to each **master**, pull images from provisioner, update grub, and
    reboot
