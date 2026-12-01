@@ -1,6 +1,6 @@
 UDF (f5)
 ========
-UDF is F5's preferrred way of demoing and deploying courses for customer
+UDF is F5's preferred way of demoing and deploying courses for customer
 education.
 
 .. warning:: Once the cluster is up and running and you shutdown within the
