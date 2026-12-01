@@ -1,6 +1,7 @@
 UDF (f5)
 ========
-UDF is F5's preferrred way of deploying courses for customer education.
+UDF is F5's preferrred way of demoing and deploying courses for customer
+education.
 
 .. warning:: Once the cluster is up and running and you shutdown within the
    first **24 hours**, the CSR's will need to be approved. To do this see
@@ -308,7 +309,7 @@ Provisioner Configuration
 
    .. code-block:: bash
 
-      cat /home/$USER/.ssh/authorized_keys
+      cat ~/.ssh/authorized_keys
 
 #. Create a working directory and copy install config
 
@@ -317,7 +318,7 @@ Provisioner Configuration
 
    .. code-block:: bash
 
-      mkdir ./workdir
+      mkdir ~/workdir
       cp ./install-config.yaml ./workdir/
 
 #. Create install manifests
@@ -423,29 +424,27 @@ Provisioner Configuration
 
       ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
 
-   .. important:: Watch for indication that API is UP. After the API is UP
-      continue with master node build, don't wait for bootstrap complete
-      message. This can take up to 10 minutes.
+   .. important:: Watch for the API to start. After the API is UP continue
+      with the master node build. Don't wait for bootstrap complete message
+      The API can take up to 10 minutes to start.
 
    .. image:: ./images/apibootstrapup.png
 
 Bootstrap Configuration
 -----------------------
 
-#. SSH to ocp-bootstrap
+#. SSH to **ocp-bootstrap**, pull images from provisioner, update grub, and
+   reboot
 
 #. Pull images from provisioner
 
    .. code-block:: bash
+      :caption: ocp-bootstrap
 
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-kernel.x86_64
       curl -O -L -J http://10.1.1.4:8080/install/rhcos-live-initramfs.x86_64.img
       sudo mv rhcos-live-kernel.x86_64 /boot/vmlinuz-rhcos
       sudo mv rhcos-live-initramfs.x86_64.img /boot/initramfs-rhcos.img
-
-#. Update grub
-
-   .. code-block:: bash
 
       sudo grubby --add-kernel=/boot/vmlinuz-rhcos --args="ip=$IFACE:off \
       ip=10.1.1.5::10.1.1.1:255.255.255.0:ocp-bootstrap.ocp.f5-udf.com:$INTIFACE:none \
@@ -453,10 +452,6 @@ Bootstrap Configuration
       coreos.live.rootfs_url=http://10.1.1.4:8080/install/rhcos-live-rootfs.x86_64.img \
       coreos.inst.ignition_url=http://10.1.1.4:8080/install/bootstrap.ign \
       coreos.inst.copy_network" --initrd=/boot/initramfs-rhcos.img --make-default --title=rhcos
-
-#. Reboot bootstrap
-
-   .. code-block:: bash
 
       sudo reboot
 
@@ -466,8 +461,16 @@ Master Configuration
 .. warning:: Before building master nodes confirm API is UP. This can take up
    to 10 minutes.
 
-#. SSH to each **master** and pull images from provisioner and update grub for
-   all three masters
+   .. code-block:: bash
+
+      # SSH to ocp-provisioner and run following command to confirm API is up
+
+      ./openshift-install --dir=./workdir wait-for bootstrap-complete --log-level debug
+
+   .. image:: ./images/apibootstrapup.png
+
+#. SSH to each **master**, pull images from provisioner, update grub, and
+   reboot
 
    .. code-block:: bash
       :caption: master-1
@@ -520,8 +523,8 @@ Master Configuration
 Worker Configuration
 --------------------
 
-#. SSH to each **worker** and pull images from provisioner and update grub for
-   both workers
+#. SSH to each **worker**, pull images from provisioner, update grub, and
+   reboot
 
    .. code-block:: bash
       :caption: worker-1
@@ -558,6 +561,8 @@ Worker Configuration
 Environment Clean Up
 --------------------
 
+#. SSH to ocp-provisioner
+
 #. A new cluster can take up to 30 minutes to fully deploy. To view progress
    watch cluster operators.
 
@@ -565,9 +570,10 @@ Environment Clean Up
 
       watch oc get co
 
-#. Shutdown and remove **ocp-bootstrap** virtual machine.
+#. Shutdown and delete **ocp-bootstrap** virtual machine. The VM is no longer
+   needed.
 
-#. Remove bootstrap from nginx proxy
+#. Remove bootstrap IP from nginx proxy
 
    .. code-block:: bash
 
