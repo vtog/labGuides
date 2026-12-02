@@ -23,18 +23,34 @@ UDF Deployment (f5)
      - Fedora 38
      - 8 vCPU, 16GB RAM, 120GB vHD 
      - 10.1.1.6
+   * - wokrer-1
+     - Fedora 38
+     - 8 vCPU, 16GB RAM, 120GB vHD 
+     - 10.1.1.7
+   * - wokrer-2
+     - Fedora 38
+     - 8 vCPU, 16GB RAM, 120GB vHD 
+     - 10.1.1.8
 
 Prep the Environment
 --------------------
 
-.. important:: The following commands need to be run on all three nodes
-   unless otherwise specified.
+.. important:: The following commands need to be run on all the nodes you plan
+   using to create the cluster.
 
 #. SSH to each node
 
    - master-1
    - master-2
    - master-3
+   - worker-1
+   - worker-2
+
+#. Set the hostname
+
+   .. code-block:: bash
+
+      sudo hostnamectl set-hostname <new-host-name>
 
 #. Upgrade Fedora
     
@@ -63,7 +79,7 @@ Prep the Environment
     
       .. code-block:: bash
     
-         sudo dnf system-upgrade reboot
+         sudo dnf system-upgrade reboot -y
     
    #. Confirm release update and cleanup
     
@@ -81,13 +97,15 @@ Prep the Environment
       10.1.1.4    master-1
       10.1.1.5    master-2
       10.1.1.6    master-3
+      10.1.1.7    worker-1
+      10.1.1.8    worker-2
       EOF
 
 #. Install required packages
 
    .. code-block:: bash
 
-      sudo dnf install vim fastfetch iptables iproute-tc
+      sudo dnf install vim fastfetch helm iptables iproute-tc -y
 
 #. The linux swap file needs to be disabled. Running a swap file is
    incompatible with Kubernetes.
@@ -95,7 +113,7 @@ Prep the Environment
    .. code-block:: bash
 
       sudo swapoff -a
-      sudo dnf remove zram-generator-defaults
+      sudo dnf remove zram-generator-defaults -y
 
 #. Configure IPv4 forwarding and bridge filters
 
@@ -132,14 +150,14 @@ Prep the Environment
 
    .. code-block:: bash
 
-      sudo dnf install cri-o1.37 containernetworking-plugins
+      sudo dnf install cri-o1.37 containernetworking-plugins -y
       sudo systemctl enable --now crio
 
 #. Install the kubernetes packages
 
    .. code-block:: bash
 
-      sudo dnf install kubernetes1.37 kubernetes1.37-kubeadm kubernetes1.37-client
+      sudo dnf install kubernetes1.37 kubernetes1.37-kubeadm kubernetes1.37-client -y
 
 #. Enable kubelet
 
@@ -159,11 +177,7 @@ communicates with). All of these components run in pods started by kubelet.
 .. important:: The following commands need to be run on all the
    **control-plane** nodes, unless otherwise specified.
 
-#. SSH to each node
-
-   - master-1
-   - master-2
-   - master-3
+#. SSH to **master-1** node
 
 #. Initialize kubernetes.
 
@@ -254,7 +268,8 @@ communicates with). All of these components run in pods started by kubelet.
    .. image:: images/cluster-setup-guide-kubeadmin-init-check-cluster-info.png
 
 #. Add the other control-plane nodes. The command should be similar to this,
-   each cluster is different. Use the output from initializing the cluster.
+   each cluster is different. Use the output from initializing the cluster. SSH
+   to **master-1** and **master-2**
     
    .. code-block:: bash 
       
@@ -262,7 +277,7 @@ communicates with). All of these components run in pods started by kubelet.
         --discovery-token-ca-cert-hash sha256:a6d2b7b74d978909d098e695ddda0b0aa13162f706090ee140af455b2a5d2243 \
         --control-plane --certificate-key 4d5256961f3ccc5815e23c1c4dc4af3acb571479c2c3c3fad27e341836bba67
 
-#. Make the control-plane nodes schedulable.
+#. Make all the control-plane nodes schedulable.
 
    .. note:: This step is unnecessary if adding **worker** nodes.
 
@@ -290,39 +305,50 @@ Setup the Worker
 Once the control-plane is up and running, we need to join our **worker** nodes
 to the cluster.
 
-#. On the control-plane node find the join command
+#. On **master-1** find the join command
 
    .. code-block:: bash
 
       kubeadm token create --print-join-command
+
+#. SSH to each **worker** node
+         
+   - worker-1
+   - worker-2
 
 #. On the worker node run the join command. Use the output from previous
    command.
 
    .. code-block:: bash
 
-      kubeadm join 10.1.1.4:6443 --token 12rmdx.z0cbklfaoixhhdfj --discovery-token-ca-cert-hash sha256:c624989e418d92b8040a1609e493c009df5721f4392e90ac6b066c304cebe673
+      sudo kubeadm join 10.1.1.4:6443 --token 12rmdx.z0cbklfaoixhhdfj --discovery-token-ca-cert-hash sha256:c624989e418d92b8040a1609e493c009df5721f4392e90ac6b066c304cebe673
 
    The output should be similar to this:
 
    .. image:: images/cluster-setup-guide-node-setup-join-master.png
 
-#. To verify the nodes have joined the cluster, run the following command from
-   **master-1** SSH session.
+#. SSH to **master-1**
 
-   .. code-block:: bash
-
-      kubectl get nodes
-
-   You should see your cluster (ie *control-plane* + *nodes*)
-
-   .. image:: images/cluster-setup-guide-node-setup-check-nodes.png
-
-#. Verify all the services are started as expected. Run from **master-1** SSH
-   session.
-
-   .. code-block:: bash
-
-      kubectl get pods --all-namespaces
-
-   .. image:: images/cluster-setup-guide-node-setup-check-services.png
+   a. To verify the nodes have joined the cluster, run the following command
+   
+      .. code-block:: bash
+   
+         kubectl get nodes
+   
+      You should see your cluster (ie *control-plane* + *nodes*)
+   
+      .. image:: images/cluster-setup-guide-node-setup-check-nodes.png
+   
+   #. Verify all the services are started as expected.
+   
+      .. code-block:: bash
+   
+         kubectl get pods --all-namespaces
+   
+      .. image:: images/cluster-setup-guide-node-setup-check-services.png
+   
+   #. Label the new worker nodes
+   
+      .. code-block:: bash
+   
+         kubectl label node worker-1 node-role.kubernetes.io/worker=""
