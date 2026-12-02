@@ -18,17 +18,41 @@ Prerequisites
 
 #. Create the following VMs (in order):
 
-   ================ ========= ============================ ============
-   VM UDF Name      Template  Capacity                     Mgmt Address
-   ================ ========= ============================ ============
-   ocp-provisioner  RHEL 9.2  4 vCPU,  8GB RAM, 120GB vHD  10.1.1.4
-   ocp-bootstrap    RHEL 9.2  4 vCPU, 16GB RAM, 120GB vHD  10.1.1.5
-   master-1         RHEL 9.2  4 vCPU, 16GB RAM, 120GB vHD  10.1.1.6
-   master-2         RHEL 9.2  4 vCPU, 16GB RAM, 120GB vHD  10.1.1.7
-   master-3         RHEL 9.2  4 vCPU, 16GB RAM, 120GB vHD  10.1.1.8
-   worker-1         RHEL 9.2  8 vCPU, 16GB RAM, 120GB vHD  10.1.1.9
-   worker-1         RHEL 9.2  8 vCPU, 16GB RAM, 120GB vHD  10.1.1.10
-   ================ ========= ============================ ============
+   .. list-table::
+      :header-rows: 1
+    
+      * - **Hostname**
+        - **Template**
+        - **Capacity**
+        - **IP-ADDR**
+      * - ocp-provisioner
+        - RHEL 9.2
+        - 4 vCPU,  8GB RAM, 120GB vHD
+        - 10.1.1.4
+      * - ocp-bootstrap
+        - RHEL 9.2
+        - 4 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.5
+      * - master-1
+        - RHEL 9.2
+        - 4 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.6
+      * - master-2
+        - RHEL 9.2
+        - 4 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.7
+      * - master-3
+        - RHEL 9.2
+        - 4 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.8
+      * - worker-1
+        - RHEL 9.2
+        - 8 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.9
+      * - worker-2
+        - RHEL 9.2
+        - 8 vCPU, 16GB RAM, 120GB vHD
+        - 10.1.1.10
 
 #. For each cluster node add "core" user ssh access.
 
