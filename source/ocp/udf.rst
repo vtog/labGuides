@@ -1,5 +1,6 @@
-UDF (f5)
-========
+UDF Deployment (f5)
+===================
+
 UDF is F5's preferred way of demoing and deploying courses for customer
 education.
 
@@ -7,8 +8,8 @@ education.
    first **24 hours**, the CSR's will need to be approved. To do this see
    `OCP Cert Expiry and Resolution <./openshift-day2.html#ocp-cert-expiry-and-resolution>`_
 
-Prerequisites
--------------
+Prep the Environment
+--------------------
 
 #. Create a new Deployment using the UDF hypervisor
 
