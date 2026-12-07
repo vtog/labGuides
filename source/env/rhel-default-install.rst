@@ -88,6 +88,8 @@ These instruction configure RHEL9 or Fedora with my preferred settings.
 
    .. code-block:: bash
 
+      sudo dnf group list
+
       sudo dnf group install "Development Tools"
 
 #. Install virtualization
@@ -222,6 +224,14 @@ These instruction configure RHEL9 or Fedora with my preferred settings.
       # F5 Theme
       pip install f5_sphinx_theme recommonmark sphinxcontrib.addmetahtml sphinxcontrib.nwdiag sphinxcontrib.blockdiag sphinxcontrib-websupport
       sudo dnf install graphviz
+
+#. Install GNOME
+
+   .. code-block:: bash
+
+      dnf environment list --available
+
+      sudo dnf install @workstation-product-environment
 
 #. VNC (Server)
 
