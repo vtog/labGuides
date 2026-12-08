@@ -6,3 +6,4 @@ BigIP Lab Guides
    :caption: Content:
 
    getting-started
+   cis/class1

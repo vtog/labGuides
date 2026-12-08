@@ -1,0 +1,9 @@
+#!/bin/bash
+
+#delete container f5-hello-world w/ configmap
+kubectl delete -f configmap-hello-world.yaml
+kubectl delete -f clusterip-service-hello-world.yaml
+kubectl delete -f deployment-hello-world.yaml
+
+kubectl create -f delete-hello-world.yaml
+kubectl delete -f delete-hello-world.yaml

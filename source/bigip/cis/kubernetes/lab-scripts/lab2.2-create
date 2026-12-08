@@ -1,0 +1,6 @@
+#!/bin/bash
+
+#create container f5-hello-world w/ ingress
+kubectl create -f deployment-hello-world.yaml
+kubectl create -f clusterip-service-hello-world.yaml
+kubectl create -f ingress-hello-world.yaml

@@ -13,15 +13,15 @@ UDF Deployment (f5)
      - **IP-ADDR**
    * - master-1
      - Fedora 38
-     - 8 vCPU, 16GB RAM, 120GB vHD 
+     - 4 vCPU, 16GB RAM, 120GB vHD 
      - 10.1.1.4
    * - master-2
      - Fedora 38
-     - 8 vCPU, 16GB RAM, 120GB vHD 
+     - 4 vCPU, 16GB RAM, 120GB vHD 
      - 10.1.1.5
    * - master-3
      - Fedora 38
-     - 8 vCPU, 16GB RAM, 120GB vHD 
+     - 4 vCPU, 16GB RAM, 120GB vHD 
      - 10.1.1.6
    * - wokrer-1
      - Fedora 38

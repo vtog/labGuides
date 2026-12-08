@@ -1,0 +1,6 @@
+#!/bin/bash
+
+#delete container f5-hello-world w/ ingress
+kubectl delete -f ingress-hello-world.yaml
+kubectl delete -f clusterip-service-hello-world.yaml
+kubectl delete -f deployment-hello-world.yaml
