@@ -60,7 +60,7 @@ BIG-IP Setup
 
    .. code-block:: bash
 
-      tmsh create auth partition kubernetes
+      ssh admin@10.1.1.4 tmsh create auth partition kubernetes
 
 #. Verify AS3 is installed.
 
@@ -185,7 +185,8 @@ to hide our bigip credentials.
 #. Create the IngressClass
 
    .. code-block:: bash
-
+      
+      cat <<EOF | tee f5-ingressclass.yaml | kubectl create -f -
       apiVersion: networking.k8s.io/v1
       kind: IngressClass
       metadata:
@@ -194,6 +195,7 @@ to hide our bigip credentials.
         name: f5
       spec:
         controller: f5.com/cntr-ingress-svcs
+      EOF
 
 #. At this point we have two deployment mode options, Nodeport or ClusterIP.
    This class will feature both modes. For more information see

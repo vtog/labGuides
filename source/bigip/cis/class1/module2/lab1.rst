@@ -169,41 +169,35 @@ CIS Deployment
 
    .. image:: ../images/get-fl-tunnel-mac-addr.png
 
-   .. tip:: 
-      
-      This command returns only the desired MAC address:
-
-      .. code-block:: bash
-         
-         ssh admin@10.1.1.4 tmsh show net tunnels tunnel fl-tunnel all-properties | grep MAC | cut -c 33-51
-
-#. In the Web Shell window (*command line of kube-master1*), edit the **bigip-node.yaml**
-   file to change the highlighted MAC address with the MAC address copied from the previous step.
-
-   .. note:: If your unfamiliar with VI ask for help.
+#. To simplify creation of the bigip node in next step, we'll set and use a
+   variable
 
    .. code-block:: bash
 
-      vim ~/agilitydocs/docs/class1/kubernetes/bigip-node.yaml
+      VtepMAC=$(ssh admin@10.1.1.4 tmsh show net tunnels tunnel fl-tunnel all-properties | grep MAC | cut -c 33-51)
+
+#. In the Web Shell window (*command line of kube-master1*), create
+   **bigip-node.yaml** file with new MAC address copied from the previous step.
 
    .. code-block:: bash
+      :caption: bigip-node.yaml                                                         
+      :linenos:                                                                         
+      :emphasize-lines: 3,5,8,9,13
 
-      i           # To enable insert mode and start editing
-                  # Replace the current MAC addr with the one previously copied
-      <ESC>       # To exit insert mode
-      :wq <ENTER> # To write and exit file
-
-   .. literalinclude:: ../kubernetes/bigip-node.yaml
-      :language: yaml
-      :caption: bigip-node.yaml
-      :linenos:
-      :emphasize-lines: 7-8
-
-#. Create the bigip node:
-
-   .. code-block:: bash
-
-      kubectl create -f bigip-node.yaml
+      cat <<EOF | tee bigip-node.yaml | kubectl create -f -
+      apiVersion: v1
+      kind: Node
+      metadata:
+        name: bigip1
+        annotations:
+          flannel.alpha.coreos.com/public-ip: "10.1.1.4"
+          #Replace MAC with your BIGIP Flannel VXLAN Tunnel MAC
+          flannel.alpha.coreos.com/backend-data: '{"VtepMAC":"$VtepMAC"}'
+          flannel.alpha.coreos.com/backend-type: "vxlan"
+          flannel.alpha.coreos.com/kube-subnet-manager: "true"
+      spec:
+        podCIDR: "10.42.20.0/24"
+      EOF  
 
 #. Verify "bigip1" node is created:
 
@@ -217,7 +211,8 @@ CIS Deployment
       status can be ignored.
 
 #. Just like the previous module where we deployed CIS in NodePort mode we need
-   to create a "secret", "serviceaccount", and "clusterrolebinding".
+   to create a "secret", "serviceaccount", and "clusterrolebinding" and
+   ingressclass.
 
    .. important:: This step can be skipped if previously done in
       module1(NodePort). Some classes may choose to skip module1.
@@ -227,6 +222,17 @@ CIS Deployment
       kubectl create secret generic bigip-login -n kube-system --from-literal=username=admin --from-literal=password=F5site02@
       kubectl create serviceaccount k8s-bigip-ctlr -n kube-system
       kubectl create clusterrolebinding k8s-bigip-ctlr-clusteradmin --clusterrole=cluster-admin --serviceaccount=kube-system:k8s-bigip-ctlr
+
+      cat <<EOF | tee f5-ingressclass.yaml | kubectl create -f -
+      apiVersion: networking.k8s.io/v1
+      kind: IngressClass
+      metadata:
+        annotations:
+          ingressclass.kubernetes.io/is-default-class: "true"
+        name: f5
+      spec:
+        controller: f5.com/cntr-ingress-svcs
+      EOF
 
 #. Now that we have BIG-IP1 added as a Node we can launch the CIS deployment. It
    will start the f5-k8s-controller container on one of the worker nodes.
