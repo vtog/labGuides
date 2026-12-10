@@ -40,6 +40,11 @@ BIG-IP Setup
 
    .. image:: ../images/udf-ocp-partition.png
 
+   # Via the CLI:         
+                          
+   .. code-block:: bash   
+                          
+      ssh admin@10.1.1.4 tmsh create auth partition ocp
 
 #. Verify AS3 is installed.
 
@@ -181,6 +186,21 @@ to hide our bigip credentials.
 
    .. image:: ../images/f5-container-connector-bigip-clusterrolebinding.png
 
+#. Create the IngressClass                                                                                                                                                                 
+                      
+   .. code-block:: bash      
+                      
+      cat <<EOF | tee f5-ingressclass.yaml | oc create -f -
+      apiVersion: networking.k8s.io/v1
+      kind: IngressClass     
+      metadata:              
+        annotations:         
+          ingressclass.kubernetes.io/is-default-class: "false"
+        name: f5      
+      spec:           
+        controller: f5.com/cntr-ingress-svcs
+      EOF
+
 #. At this point we have two deployment mode options, Nodeport or ClusterIP.
    This class will feature both modes. For more information see
    `BIG-IP Deployment Options <https://clouddocs.f5.com/containers/latest/userguide/config-options.html>`_
@@ -200,7 +220,7 @@ to hide our bigip credentials.
       :language: yaml
       :caption: nodeport-deployment.yaml
       :linenos:
-      :emphasize-lines: 2,7,17,20,37,39-41
+      :emphasize-lines: 2,7,20,35-45
 
 #. Once you have your yaml file setup, you can try to launch your deployment.
    It will start our f5-k8s-controller container on one of our nodes.

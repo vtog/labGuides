@@ -100,21 +100,14 @@ App Deployment
       **NodePort value**, that's the port used to give you access to the app
       from the outside. In this example it's "30459", highlighted above.
 
-#. One last change needs to be made before we can test our published site.  We need to login to our Firefox
-   container and edit the host file by adding **10.1.10.101 mysite.f5demo.com** to it.
+#. Add **10.1.1.4 mysite.f5demo.com** to our local host file
 
    .. code-block:: bash
 
-      podman exec -it firefox sh
+      cat << EOF | sudo tee -a /etc/hosts
 
-   .. code-block:: bash
-
-      vi /etc/hosts
-
-   .. code-block:: bash
-
-      10.1.10.101 mysite.f5demo.com
-      exit
+      10.1.1.4 mysite.f5demo.com
+      EOF
 
 #. Now that we have deployed our application sucessfully, we can check the
    configuration on bigip. Go back to the TMUI session you opened in a previous task. If you need to open a new

@@ -35,10 +35,15 @@ spec:
             "--bigip-username=$(BIGIP_USERNAME)",
             "--bigip-password=$(BIGIP_PASSWORD)",
             "--bigip-url=https://10.1.1.4:8443",
-            "--insecure=true",
-            "--bigip-partition=kubernetes",
+            "--bigip-partition=ocp",
+            "--namespace=default",
             "--pool-member-type=cluster",
-            "--flannel-name=/Common/fl-tunnel",
+            "--insecure=true",
+            "--manage-routes=true",
+            "--route-vserver-addr=10.1.1.4",
+            "--route-http-vserver=ocp_http_vs",
+            "--route-https-vserver=ocp_https_vs",        
+            "--openshift-sdn-name=/Common/ocp-tunnel",
             "--as3-validation=true",
             "--log-as3-response=true"
               ]

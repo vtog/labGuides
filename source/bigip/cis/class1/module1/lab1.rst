@@ -216,7 +216,7 @@ to hide our bigip credentials.
       :language: yaml
       :caption: nodeport-deployment.yaml
       :linenos:
-      :emphasize-lines: 2,7,20,35-40
+      :emphasize-lines: 2,7,20,35-41
 
 #. Once you have your yaml file setup, you can try to launch your deployment.
    It will start our f5-k8s-controller container on one of our nodes.

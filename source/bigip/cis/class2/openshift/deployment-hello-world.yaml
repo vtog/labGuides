@@ -17,7 +17,7 @@ spec:
       - env:
         - name: service_name
           value: f5-hello-world-web
-        image: f5devcentral/f5-hello-world:develop
+        image: docker.io/f5devcentral/f5-hello-world:develop
         imagePullPolicy: IfNotPresent
         name: f5-hello-world-web
         ports:

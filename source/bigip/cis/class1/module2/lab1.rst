@@ -243,21 +243,21 @@ CIS Deployment
 
       cd ~/agilitydocs/docs/class1/kubernetes
 
-      cat cluster-deployment.yaml
+      cat clusterip-deployment.yaml
 
    You'll see a config file similar to this:
 
-   .. literalinclude:: ../kubernetes/cluster-deployment.yaml
+   .. literalinclude:: ../kubernetes/clusterip-deployment.yaml
       :language: yaml
-      :caption: cluster-deployment.yaml
+      :caption: clusterip-deployment.yaml
       :linenos:
-      :emphasize-lines: 2,7,20,35-41
+      :emphasize-lines: 2,7,20,35-42
 
 #. Create the CIS deployment with the following command
 
    .. code-block:: bash
 
-      kubectl create -f cluster-deployment.yaml
+      kubectl create -f clusterip-deployment.yaml
 
 #. Verify the deployment "deployed"
 
