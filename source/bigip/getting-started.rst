@@ -25,3 +25,23 @@ I'm always doing the following TMSH commands to get started:
    .. code-block:: bash
 
      tmsh modify auth user admin shell bash
+
+#. For UDF single NIC deployments the following might be helpful
+
+   .. code-block:: bash
+
+      tmsh modify sys db provision.1nicautoconfig value disable
+
+      tmsh list sys db provision.1nicautoconfig
+
+      tmsh save sys config
+
+#. Delete partition that contains config items.
+
+   .. code-block:: bash
+
+      tmsh delete sys folder /openshift/shared
+
+      tmsh delete sys folder /openshift
+
+      tmsh save sys config
