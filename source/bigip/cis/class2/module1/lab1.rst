@@ -148,57 +148,143 @@ CIS Deployment
 --------------
 
 .. seealso:: For a more thorough explanation of all the settings and options see
-   `F5 Container Ingress Service - Openshift <https://clouddocs.f5.com/containers/v2/openshift/>`_
+   `F5 BIG-IP Container Ingress Services - Openshift <https://clouddocs.f5.com/containers/latest/userguide/openshift/>`_
 
-Now that BIG-IP is licensed and prepped with the "**okd**" partition, we
-need to define a `Kubernetes deployment <https://docs.okd.io/3.11/dev_guide/deployments/how_deployments_work.html>`_
-and create a `Kubernetes secret <https://docs.okd.io/3.11/dev_guide/secrets.html>`_
-to hide our bigip credentials.
+#. Download the CA/BIGIP certificate and create the configmap
+   
+   .. important:: The "\-\-insecure=false" parameter can be set to "true" to
+      skip this step.
+
+   .. code-block:: bash
+
+      echo | openssl s_client -showcerts -servername bigip1 -connect 10.1.1.4:8443 2>/dev/null | openssl x509 -outform PEM > server_cert.pem
+
+      oc create configmap trusted-certs --from-file=./server_cert.pem -n kube-system
+
+#. Create the service account for bigip controller
+
+   .. code-block:: bash
+      :emphasize-lines: 3,5
+     
+      cat <<EOF | tee bigip-ctlr-serviceaccount.yaml | oc create -f -
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: bigip-ctlr
+        namespace: kube-system
+      EOF
+
+#. Create the clusterole for bigip controller
+                                               
+   .. code-block:: bash                        
+      :emphasize-lines: 3,5                                
+
+      cat <<EOF | tee bigip-ctlr-clusterrole.yaml | oc create -f -
+
+      kind: ClusterRole
+      apiVersion: rbac.authorization.k8s.io/v1
+      metadata:
+        name: bigip-ctlr-clusterrole
+      rules:
+        - apiGroups: ["", "extensions", "networking.k8s.io", "route.openshift.io"]
+          resources: ["endpoints", "nodes", "services", "namespaces", "ingresses", "pods", "ingressclasses", "policies", "routes"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["discovery.k8s.io"]
+          resources: ["endpointslices"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["", "extensions", "networking.k8s.io", "route.openshift.io"]
+          resources: ["configmaps", "events", "ingresses/status", "services/status", "routes/status"]
+          verbs: ["get", "list", "watch", "update", "create", "patch"]
+        - apiGroups: ["cis.f5.com"]
+          resources: ["virtualservers","virtualservers/status", "tlsprofiles", "transportservers", "transportservers/status", "ingresslinks", "ingresslinks/status", "externaldnses", "policies"]
+          verbs: ["get", "list", "watch", "update", "patch"]
+        - apiGroups: ["fic.f5.com"]
+          resources: ["ipams", "ipams/status"]
+          verbs: ["get", "list", "watch", "update", "create", "patch", "delete"]
+        - apiGroups: ["apiextensions.k8s.io"]
+          resources: ["customresourcedefinitions"]
+          verbs: ["get", "list", "watch", "update", "create", "patch"]
+        - apiGroups: ["", "extensions"]
+          resources: ["secrets"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["config.openshift.io/v1"]
+          resources: ["network"]
+          verbs: ["list"]
+      EOF
+
+#. Create the clusterrolebinding for bigip controller
+
+   .. code-block:: bash
+      :emphasize-lines: 3,5,10,14
+      
+      cat <<EOF | tee bigip-ctlr-clusterrolebinding.yaml | oc create -f -
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: bigip-ctlr-clusterrole-binding
+        namespace: kube-system
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: bigip-ctlr-clusterrole
+      subjects:
+        - apiGroup: ""
+          kind: ServiceAccount
+          name: bigip-ctlr
+          namespace: kube-system
+      EOF
+
+#. Install the CRD's for CIS controller
+
+   .. code-block:: bash
+
+      oc create -f https://raw.githubusercontent.com/F5Networks/k8s-bigip-ctlr/refs/heads/master/docs/config_examples/customResourceDefinitions/customresourcedefinitions.yml
 
 #. Create bigip login secret
-
+ 
    .. code-block:: bash
-
-      oc create secret generic bigip-login -n kube-system --from-literal=username=admin --from-literal=password=F5site02@
-
+ 
+      oc create secret generic f5-bigip-ctlr-login -n kube-system --from-literal=username=admin --from-literal=password=F5site02@ --from-literal=url=https://10.1.1.4:8443
+ 
    You should see something similar to this:
-
+ 
    .. image:: ../images/f5-container-connector-bigip-secret.png
 
-#. Create kubernetes service account for bigip controller
+#. Create the configmap for nextGen routes. In this sample were identifying
+   two namespaces, "default" and "cafe".
+
+   .. seealso:: For a more thorough explanation of all the settings and options see
+      `F5 BIG-IP Container Ingress Services - NextGenRoute <https://clouddocs.f5.com/containers/latest/userguide/next-gen-routes/>`_
 
    .. code-block:: bash
-
-      oc create serviceaccount k8s-bigip-ctlr -n kube-system
-
-   You should see something similar to this:
-
-   .. image:: ../images/f5-container-connector-bigip-serviceaccount.png
-
-#. Create cluster role for bigip service account (admin rights, but can be
-   modified for your environment)
-
-   .. code-block:: bash
-
-      oc create clusterrolebinding k8s-bigip-ctlr-clusteradmin --clusterrole=cluster-admin --serviceaccount=kube-system:k8s-bigip-ctlr
-
-   You should see something similar to this:
-
-   .. image:: ../images/f5-container-connector-bigip-clusterrolebinding.png
-
-#. Create the IngressClass                                                                                                                                                                 
-                      
-   .. code-block:: bash      
-                      
-      cat <<EOF | tee f5-ingressclass.yaml | oc create -f -
-      apiVersion: networking.k8s.io/v1
-      kind: IngressClass     
-      metadata:              
-        annotations:         
-          ingressclass.kubernetes.io/is-default-class: "false"
-        name: f5      
-      spec:           
-        controller: f5.com/cntr-ingress-svcs
+ 
+      cat <<EOF | tee extended-spec-config-configmap.yaml | oc create -f -
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: extended-spec-config
+        namespace: kube-system
+        labels:
+          f5nr: "true"
+      data:
+        extendedSpec: |
+          baseRouteSpec:
+           tlsCipher:
+               tlsVersion: 1.2
+               ciphers: DEFAULT
+               cipherGroup: /Common/f5-default
+           defaultTLS:
+             clientSSL: /Common/clientssl
+             serverSSL: /Common/serverssl
+             reference: bigip
+          extendedRouteSpec:
+          - namespace: default
+            vserverAddr: 10.1.1.4
+            vserverName: nextgenroutes
+            allowOverride: true
+          - namespace: cafe
+            vserverAddr: 10.1.1.4
+            allowOverride: true
       EOF
 
 #. At this point we have two deployment mode options, Nodeport or ClusterIP.
@@ -216,11 +302,11 @@ to hide our bigip credentials.
         you can try to use an online parser to help you :
         `Yaml parser <http://codebeautify.org/yaml-validator>`_
 
-   .. literalinclude:: ../openshift/nodeport-deployment.yaml
+   .. literalinclude:: ../openshift/nodeport-deployment-new.yaml
       :language: yaml
       :caption: nodeport-deployment.yaml
       :linenos:
-      :emphasize-lines: 2,7,20,35-45
+      :emphasize-lines: 2,4,29,69,71,82,88-92
 
 #. Once you have your yaml file setup, you can try to launch your deployment.
    It will start our f5-k8s-controller container on one of our nodes.
@@ -235,7 +321,7 @@ to hide our bigip credentials.
 
    .. code-block:: bash
 
-      oc get deployment k8s-bigip-deployment --namespace kube-system
+      oc get deployment f5-server --namespace kube-system
 
    .. image:: ../images/f5-container-connector-launch-node-deployment-controller.png
 

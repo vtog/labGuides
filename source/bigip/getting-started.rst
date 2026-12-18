@@ -36,11 +36,12 @@ I'm always doing the following TMSH commands to get started:
 
       tmsh save sys config
 
-#. Delete partition that contains config items.
+#. Delete partition that contains config items. When attempting to remove a
+   partition you might receive an error due to orphaned objects.
 
    .. code-block:: bash
 
-      tmsh delete sys folder /openshift/shared
+      tmsh delete sys folder /openshift/Shared
 
       tmsh delete sys folder /openshift
 

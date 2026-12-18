@@ -65,9 +65,9 @@ On the **ocp-provisioner** we will create all the required files:
 
    .. code-block:: bash
 
-      oc create -f deployment-hello-world.yaml
-      oc create -f nodeport-service-hello-world.yaml
-      oc create -f configmap-hello-world.yaml
+      oc create -f hello-world-deployment.yaml
+      oc create -f hello-world-nodeport-service.yaml
+      oc create -f hello-world-configmap.yaml
 
    .. image:: ../images/f5-okd-launch-configmap-app.png
 
@@ -160,9 +160,9 @@ On the **ocp-provisioner** we will create all the required files:
 
    .. code-block:: bash
 
-      oc delete -f configmap-hello-world.yaml
-      oc delete -f nodeport-service-hello-world.yaml
-      oc delete -f deployment-hello-world.yaml
+      oc delete -f hello-world-configmap.yaml
+      oc delete -f hello-world-nodeport-service.yaml
+      oc delete -f hello-world-deployment.yaml
 
    .. note:: Be sure to verify the virtual server and "AS3" partition were
       removed from BIG-IP. This can take up to 30s.

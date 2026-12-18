@@ -86,13 +86,13 @@ App Deployment
 
    .. code-block:: bash
 
-      oc get pods -o wide
+      oc get pods -n default -o wide
 
    .. image:: ../images/f5-hello-world-pods-route.png
 
    .. code-block:: bash
 
-      oc describe svc f5-hello-world
+      oc describe svc -n default f5-hello-world
 
    .. image:: ../images/f5-container-connector-check-app-definition-route.png
 
@@ -121,14 +121,14 @@ App Deployment
    .. warning:: Don't forget to select the "ocp" partition or you'll see
       nothing.
 
-   With "*Route*" you'll seee two virtual servers defined. "**ocp_http_vs**" and
-   "**ocp_https_vs**", listening on port **80** and **443**.
+   With next gen routes you'll see one new virtual server defined.
+   "**nextgenroutes_80**" and listening on port **10.1.1.5:80**.
 
    .. image:: ../images/f5-container-connector-check-app-route-bigipconfig.png
 
    These Virtuals use an LTM Policy to direct traffic based on the host header.
    You can view this from the BIG-IP GUI at :menuselection:`Local Traffic --> Policies`
-   and click :menuselection:`Published Policy --> "openshift_insecure_routes"`
+   and click :menuselection:`Published Policy --> "nextgenroutes_80_default_policy"`
 
    .. image:: ../images/f5-check-ltm-policy-route.png
 
@@ -157,9 +157,9 @@ App Deployment
 
    .. code-block:: bash
 
-      oc delete -f route-hello-world.yaml
-      oc delete -f nodeport-service-hello-world.yaml
-      oc delete -f deployment-hello-world.yaml
+      oc delete -f hello-world-route.yaml
+      oc delete -f hello-world-nodeport-service.yaml
+      oc delete -f hello-world-deployment.yaml
 
    .. attention:: Validate the objects are removed via the management console.
       :menuselection:`Local Traffic --> Virtual Servers`
