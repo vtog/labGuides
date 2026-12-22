@@ -1,6 +1,6 @@
-babel==2.18.0
-docutils==0.22.4
-pre_commit==4.6.2
+babel==2.19.0
+docutils==0.23.2
+pre_commit==4.7.0
 Sphinx==9.2.0
 sphinx_copybutton==0.5.2
-sphinx_rtd_theme==3.1.0
+sphinx_rtd_theme==3.1.1
